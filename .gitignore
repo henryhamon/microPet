@@ -39,3 +39,17 @@
 
 # debug information files
 *.dwo
+
+# Python / MicroPython
+__pycache__/
+*.py[cod]
+*$py.class
+*.mpy
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Project Data
+pet_save.json
