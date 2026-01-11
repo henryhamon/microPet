@@ -2,7 +2,6 @@
 import network
 import json
 import time
-from machine import Pin
 
 # Load config
 try:

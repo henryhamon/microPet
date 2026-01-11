@@ -21,12 +21,18 @@ btn_menu = machine.Pin(5, machine.Pin.IN, machine.Pin.PULL_UP) # Toggle Menu
 # --- MODULES INIT ---
 # Config
 try:
-    with open('config.json', 'r') as f: config = json.load(f)
-except: config = {}
+    with open('config.json', 'r') as f:
+        config = json.load(f)
+except:
+    config = {}
 
 # System
 state = PetState()
 state.load()
+
+# Sync pet_id with config
+state.pet_id = config.get("pet_id", state.pet_id)
+
 logic = PetLogic(state)
 display = Display(i2c)
 renderer = Renderer(display)
@@ -45,42 +51,72 @@ menu_sel = 0
 last_save = time.time()
 frame_tick = 0
 
+# Debounce State
+last_btn_a = 0
+last_btn_b = 0
+last_btn_menu = 0
+DEBOUNCE_MS = 200
+
+def current_ms():
+    return time.ticks_ms()
+
 def handle_buttons():
-    global current_mode, menu_sel
+    global current_mode, menu_sel, last_btn_a, last_btn_b, last_btn_menu
     
-    # Simple Debounce Logic could be added here
+    now = current_ms()
+    
+    # Read buttons
     a_pressed = not btn_a.value()
     b_pressed = not btn_b.value()
     m_pressed = not btn_menu.value()
 
+    # Debounce checks
+    if a_pressed and time.ticks_diff(now, last_btn_a) < DEBOUNCE_MS:
+        a_pressed = False
+    elif a_pressed:
+        last_btn_a = now
+        
+    if b_pressed and time.ticks_diff(now, last_btn_b) < DEBOUNCE_MS:
+        b_pressed = False
+    elif b_pressed:
+        last_btn_b = now
+        
+    if m_pressed and time.ticks_diff(now, last_btn_menu) < DEBOUNCE_MS:
+        m_pressed = False
+    elif m_pressed:
+        last_btn_menu = now
+
     if current_mode == MODE_PET:
         if m_pressed:
             current_mode = MODE_MENU
-            time.sleep(0.2)
         elif a_pressed:
             # Quick action: Feed
             logic.interact("FEED")
-            time.sleep(0.2)
 
     elif current_mode == MODE_MENU:
         if m_pressed:
             menu_sel = (menu_sel + 1) % len(menu_items)
-            time.sleep(0.2)
         elif a_pressed:
             # Execute Menu Item
             action = menu_items[menu_sel]
-            if action == "Feed": logic.interact("FEED"); current_mode = MODE_PET
-            elif action == "Clean": logic.interact("CLEAN"); current_mode = MODE_PET
-            elif action == "Sleep": logic.interact("SLEEP"); current_mode = MODE_PET
-            elif action == "Tasks": current_mode = MODE_TASKS
-            elif action == "Exit": current_mode = MODE_PET
-            time.sleep(0.2)
+            if action == "Feed":
+                logic.interact("FEED")
+                current_mode = MODE_PET
+            elif action == "Clean":
+                logic.interact("CLEAN")
+                current_mode = MODE_PET
+            elif action == "Sleep":
+                logic.interact("SLEEP")
+                current_mode = MODE_PET
+            elif action == "Tasks":
+                current_mode = MODE_TASKS
+            elif action == "Exit":
+                current_mode = MODE_PET
             
     elif current_mode == MODE_TASKS:
         # Show pending tasks
         if b_pressed: 
             current_mode = MODE_MENU
-            time.sleep(0.2)
         elif a_pressed and family.pending_tasks:
             # Complete first task
             task = family.pending_tasks[0]
@@ -88,7 +124,7 @@ def handle_buttons():
             display.fill(0)
             display.text("DONE!", 40, 30)
             display.show()
-            time.sleep(1)
+            time.sleep(1) # Visual feedback pause, usually acceptable
 
 def game_loop():
     global last_save, frame_tick
@@ -102,6 +138,13 @@ def game_loop():
         gesture = mpu.detect_gesture()
         if gesture == "SHAKE":
             logic.interact("PLAY")
+        elif gesture == "TILT_F":
+            # Extra gesture: maybe a quick "Pet" or "Play" variation
+            # Or just show a happy face without stats change? 
+            # Request says: "interaction de PLAY alternativa ou um micro-feedback de felicidade"
+            logic.interact("PLAY") 
+            # Or make it slightly different? 
+            # I'll stick to logic.interact("PLAY") as requested "PLAY alternativa"
         
         # 3. Input
         handle_buttons()

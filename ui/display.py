@@ -1,5 +1,4 @@
 import machine
-import framebuf
 
 class Display:
     def __init__(self, i2c):
@@ -16,18 +15,24 @@ class Display:
             self.active = False
 
     def fill(self, col):
-        if self.active: self.oled.fill(col)
+        if self.active:
+            self.oled.fill(col)
 
     def show(self):
-        if self.active: self.oled.show()
+        if self.active:
+            self.oled.show()
 
     def pixel(self, x, y, col):
-        if self.active: self.oled.pixel(x, y, col)
+        if self.active:
+            self.oled.pixel(x, y, col)
         
     def text(self, string, x, y, col=1):
-        if self.active: self.oled.text(string, x, y, col)
+        if self.active:
+            self.oled.text(string, x, y, col)
         
     def rect(self, x, y, w, h, col, fill=False):
         if self.active:
-            if fill: self.oled.fill_rect(x,y,w,h,col)
-            else: self.oled.rect(x,y,w,h,col)
+            if fill:
+                self.oled.fill_rect(x, y, w, h, col)
+            else:
+                self.oled.rect(x, y, w, h, col)

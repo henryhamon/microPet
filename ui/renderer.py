@@ -14,7 +14,8 @@ class Renderer:
         offset = 0
         
         # Simple animation (bobbing)
-        if frame_tick % 2 == 0: offset = 1
+        if frame_tick % 2 == 0:
+            offset = 1
 
         # Eyes
         eye_l_x, eye_r_x = cx - 15, cx + 15
@@ -54,7 +55,8 @@ class Renderer:
         self.d.rect(0, 0, 128, 8, 1, True)
         self.d.text(f"H:{int(state.hunger)}", 2, 0, 0)
         self.d.text(f"E:{int(state.energy)}", 40, 0, 0)
-        if wifi_on: self.d.text("W", 115, 0, 0)
+        if wifi_on:
+            self.d.text("W", 115, 0, 0)
         
         # Bottom Bar
         self.d.text(f"Gems:{state.gems}", 0, 56)
