@@ -1,0 +1,11 @@
+{
+    "wifi_ssid": "SEU_WIFI",
+    "wifi_pass": "SUA_SENHA",
+    "mqtt_broker": "broker.hivemq.com",
+    "mqtt_port": 1883,
+    "mqtt_user": "",
+    "mqtt_pass": "",
+    "pet_id": "pet_alpha_01",
+    "parent_app_topic": "uPet/family/pet_alpha_01",
+    "autosave_interval": 60
+}
